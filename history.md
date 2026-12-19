@@ -24,10 +24,10 @@ layout: footerless
   .grid text.now { fill: #7fd3c6; font-weight: 700; }
   .proj-tip { position: fixed; z-index: 30; max-width: 280px; padding: 10px 12px; background: rgba(20,20,20,.96); border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); text-align: left; pointer-events: none; opacity: 0; transition: opacity .12s; }
   .proj-tip.show { opacity: 1; }
-  .proj-tip .name { color: #f2f2f2; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-  .proj-tip .swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
-  .proj-tip .desc { color: #b8b8b8; font-weight: 300; font-size: .88rem; margin-top: 3px; line-height: 1.4; }
-  .proj-tip .meta { color: #7a7a7a; font-weight: 300; font-size: .78rem; margin-top: 6px; }
+  .proj-tip .tip-name { color: #f2f2f2; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .proj-tip .tip-swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .proj-tip .tip-desc { color: #d2d2d2; font-weight: 300; font-size: .88rem; margin-top: 3px; line-height: 1.4; }
+  .proj-tip .tip-meta { color: #9a9a9a; font-weight: 300; font-size: .78rem; margin-top: 6px; }
   .chart-error { color: #c88; font-weight: 300; padding: 3em 0; text-align: center; }
   @media (max-width: 600px) {
     .history-page { padding: 6.5em 10px 3em; }
@@ -288,9 +288,9 @@ layout: footerless
   function showTip(d) {
     tipFor = d;
     tip.innerHTML =
-      '<div class="name"><span class="swatch" style="background:' + d.color + '"></span>' + d.project + '</div>' +
-      (d.description ? '<div class="desc">' + d.description + '</div>' : '') +
-      '<div class="meta">' + span(d) + (goodLink(d.link) ? (canHover ? ' · click to open' : ' · tap again to open') : '') + '</div>';
+      '<div class="tip-name"><span class="tip-swatch" style="background:' + d.color + '"></span>' + d.project + '</div>' +
+      (d.description ? '<div class="tip-desc">' + d.description + '</div>' : '') +
+      '<div class="tip-meta">' + span(d) + (goodLink(d.link) ? (canHover ? ' · click to open' : ' · tap again to open') : '') + '</div>';
     tip.classList.add("show");
   }
   function placeTip(cx, cy) {
