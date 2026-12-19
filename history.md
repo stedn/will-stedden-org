@@ -2,365 +2,283 @@
 layout: footerless
 ---
 
-  <header class="intro" id="intro-link">
-    <div class="container" style="max-width:800px;">
-      <div class="row text-center">
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-2 align-self-center cvDesktop">
-          <h6>Below is a visualization of the major projects I've worked on through my career. The graph is an attempt to display the myriad parallel activities going on concurrently across my professional and personal interests. The width at any point along the timeline represents the self-reported attention I gave to each project at that point in my career.  Click on a segment to see the project if it's public.  For a more standard view on my professional history you can view my <a href="/resume_stedden.pdf">conventional resume</a>.</h6>
-        </div>
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-2 align-self-center cvMobile">
-          <h5>Below is a visualization of the major projects I've worked on through my career. The width at any point along the timeline represents the self-reported attention I gave to each project at that point in my career.  Click on a segment to see the project. Here's a <a href="/resume_stedden.pdf">conventional resume</a> also.</h5>
-        </div>
-      </div>
-      <!-- current projects -->
-      <!-- resume -->
-      <div class="row text-center" style="margin-top:50px;">
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-2 align-self-center">
-          <h4>Project Timeline
-          <a href="https://opus.stedden.org/2020/05/timeline-streamgraph-google-sheet/"><span class="mytooltip" tlite="se" title="<p style=&quot;margin-bottom:0;font-size:1.2em;text-align:center&quot;>Displays concurrent projects I've worked on. <br/> Width indicates how much time I spent on each project. <br/> Time runs vertical with most recent work at the top.</p>" >🛈</span></a></h4>
-        </div>
-      </div>
-    </div>
+<style>
+  .history-page { max-width: 1120px; margin: 0 auto; padding: 5.5em 16px 4em; overflow-x: hidden; }
+  .history-intro { max-width: 680px; margin: 0 auto; font-weight: 300; font-size: 1rem; line-height: 1.65; color: #b5b5b5; }
+  .history-intro a { color: #7fd3c6; }
+  .history-title { margin: 2.2em 0 .3em; font-weight: 300; font-size: 1.7rem; color: #e8e8e8; letter-spacing: .02em; }
+  .history-title .info { display: inline-block; width: 1.15em; height: 1.15em; line-height: 1.1em; margin-left: .35em; border: 1px solid #777; border-radius: 50%; font-size: .55em; vertical-align: middle; color: #aaa; text-decoration: none; }
+  .history-title .info:hover { color: #fff; border-color: #fff; }
+  .history-hint { font-weight: 300; font-size: .85rem; color: #777; margin-bottom: 1.2em; }
+  #chart { position: relative; text-align: left; min-height: 60vh; }
+  #chart svg { display: block; overflow: visible; }
+  .band { cursor: default; transition: opacity .15s; }
+  .band.linked { cursor: pointer; }
+  .chart-dim .band { opacity: .28; }
+  .chart-dim .band.active { opacity: 1; }
+  .band-label { pointer-events: none; font-weight: 700; transition: opacity .15s; }
+  .chart-dim .band-label { opacity: .25; }
+  .chart-dim .band-label.active { opacity: 1; }
+  .grid line { stroke: rgba(255,255,255,.07); shape-rendering: crispEdges; }
+  .grid text { fill: #8a8a8a; font-weight: 300; font-size: 13px; }
+  .grid text.now { fill: #7fd3c6; font-weight: 700; }
+  .proj-tip { position: fixed; z-index: 30; max-width: 280px; padding: 10px 12px; background: rgba(20,20,20,.96); border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); text-align: left; pointer-events: none; opacity: 0; transition: opacity .12s; }
+  .proj-tip.show { opacity: 1; }
+  .proj-tip .name { color: #f2f2f2; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .proj-tip .swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+  .proj-tip .desc { color: #b8b8b8; font-weight: 300; font-size: .88rem; margin-top: 3px; line-height: 1.4; }
+  .proj-tip .meta { color: #7a7a7a; font-weight: 300; font-size: .78rem; margin-top: 6px; }
+  .chart-error { color: #c88; font-weight: 300; padding: 3em 0; text-align: center; }
+  @media (max-width: 600px) {
+    .history-page { padding: 6.5em 10px 3em; }
+    .history-intro { font-size: .92rem; }
+    .history-title { font-size: 1.4rem; }
+    .grid text { font-size: 11px; }
+  }
+</style>
 
-</header>
+<div class="history-page">
+  <p class="history-intro">Below is a visualization of the major projects I've worked on through my career. The graph is an attempt to display the myriad parallel activities going on concurrently across my professional and personal interests. The width at any point along the timeline represents the self-reported attention I gave to each project at that point in my career. Click on a segment to see the project if it's public. For a more standard view on my professional history you can view my <a href="/resume_stedden.pdf">conventional resume</a>.</p>
 
-<div id="loading-bar-spinner" class="spinner"><div class="spinner-icon"></div></div>
-<div class="chart" id="chart">
+  <h4 class="history-title">Project Timeline<a class="info mytooltip" href="https://opus.stedden.org/2020/05/timeline-streamgraph-google-sheet/" tlite="s" title="<p style=&quot;margin-bottom:0;font-size:1.2em;text-align:center&quot;>Displays concurrent projects I've worked on. <br/> Width indicates how much time I spent on each project. <br/> Time runs vertical with most recent work at the top.</p>">i</a></h4>
+  <div class="history-hint">most recent at the top &middot; scroll down to go back in time</div>
+
+  <div id="loading-bar-spinner" class="spinner"><div class="spinner-icon"></div></div>
+  <div id="chart"></div>
 </div>
-<script src="https://d3js.org/d3.v3.js"></script>
+<div class="proj-tip" id="proj-tip"></div>
 
+<script src="https://d3js.org/d3.v3.min.js"></script>
 <script>
+(function () {
+  var SHEET = "https://docs.google.com/spreadsheets/d/1WmkDCeImSR7k5JnNn7HE4ZiDH3j4X-iIarkBrbbPvQ8/gviz/tq?tqx=out:json&sheet=";
+  var monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var shortFmt = d3.time.format("%m/%d/%y");
+  var tip = document.getElementById("proj-tip");
+  var canHover = window.matchMedia("(hover: hover)").matches;
+  var layers = null, lastWidth = 0, tipFor = null;
 
-chart();
+  function gviz(name) {
+    return fetch(SHEET + name).then(function (r) { return r.text(); }).then(function (t) {
+      return JSON.parse(t.substring(t.indexOf("{"), t.lastIndexOf("}") + 1)).table.rows;
+    });
+  }
+  function cell(row, i) { return row.c && row.c[i] ? row.c[i] : null; }
+  function parseDate(c) {
+    if (!c) return null;
+    var m = typeof c.v === "string" && c.v.match(/Date\((\d+),(\d+),(\d+)/);
+    var d = m ? new Date(+m[1], +m[2], 1) : (c.f ? shortFmt.parse(c.f) : null);
+    return d ? new Date(d.getFullYear(), d.getMonth(), 1) : null;
+  }
+  function textColor(hex) {
+    hex = (hex || "#111").replace("#", "");
+    if (hex.length === 3) hex = hex.split("").map(function (h) { return h + h; }).join("");
+    var rgb = [0, 2, 4].map(function (i) {
+      var c = parseInt(hex.substr(i, 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    var L = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    return L > 0.25 ? "#1b1b1b" : "#f4f4f4";
+  }
+  function goodLink(l) { return l && l !== "#" && l.trim() !== ""; }
 
-// window.addEventListener("resize", chart);
-
-
-function chart() {
-
-  var format = d3.time.format("%m/%d/%y");
-
-  var margin = {top: 20, right: 40, bottom: 30, left: 30};
-
-  var width = document.body.clientWidth - margin.left - margin.right;
-  var height = document.body.clientHeight*15 - margin.top - margin.bottom;
-
-  var tooltip = d3.select(".chart")
-      .append("div")
-      .attr("class", "remove")
-      .style("position", "absolute")
-      .style("z-index", "20")
-      .style("visibility", "hidden");
-
-  var x = d3.scale.linear()
-      .range([0, width]);
-
-  var y = d3.time.scale()
-      .range([height-10, 0]);
-
-  var yAxis = d3.svg.axis()
-      .scale(y);
-
-  var stack = d3.layout.stack()
-      .offset("silhouette")
-      .values(function(d) { return d.values; })
-      .x(function(d) { return d.date; })
-      .y(function(d) { return d.value; });
-
-  var nest = d3.nest()
-      .key(function(d) { return d.project; });
-
-  var area = d3.svg.area()
-      .interpolate("basis")
-      .y(function(d) { return y(d.date); })
-      .x0(function(d) { return x(d.y0); })
-      .x1(function(d) { return x(d.y0 + d.y); });
-
-  var svg = d3.select(".chart").append("div")
-      .classed("svg-container", true) //container class to make it responsive
-      .append("svg")
-      .attr("preserveAspectRatio", "xMinYMin meet")
-      .attr("viewBox", "0 0 "+width+" " +height)
-      .classed("svg-content-responsive", true)
-      .append("g")
-      .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-
-fetch("https://docs.google.com/spreadsheets/d/1WmkDCeImSR7k5JnNn7HE4ZiDH3j4X-iIarkBrbbPvQ8/gviz/tq?tqx=out:json&sheet=links")
-    .then(res => res.text())
-    .then(text => {
-    meta_result = JSON.parse(text.substr(47).slice(0, -2))
-
-    var income_data = [];
-    for (var i = 0; i < meta_result.table.rows.length; i += 1) {
-        income_data.push({
-            "month": meta_result.table.rows[i].c[0].f,
-            "income": meta_result.table.rows[i].c[2].v,
-            "expenses": meta_result.table.rows[i].c[1].v,
-        })
-    }
-    var metadata = {};
-    for (var i = 0; i < meta_result.table.rows.length; i += 1) {
-        proj = meta_result.table.rows[i].c[0].v
-        metadata[proj] = {
-            "color": meta_result.table.rows[i].c[1].v,
-            "link": meta_result.table.rows[i].c[2].v,
-            "order": meta_result.table.rows[i].c[3].v,
-            "description": meta_result.table.rows[i].c[4].v
-        }
-    }
-
-fetch("https://docs.google.com/spreadsheets/d/1WmkDCeImSR7k5JnNn7HE4ZiDH3j4X-iIarkBrbbPvQ8/gviz/tq?tqx=out:json&sheet=history")
-    .then(res => res.text())
-    .then(text => {
-      result = JSON.parse(text.substr(47).slice(0, -2));
-      var data = [];
-      all_dates = {};
-      unique_projects = {};
-      for (var i = 0; i < result.table.rows.length; i += 1) {
-          date_val = result.table.rows[i].c[2].f;
-          project_val = result.table.rows[i].c[0].v;
-          data.push({
-              "date": date_val,
-              "value": result.table.rows[i].c[1].v,
-              "project": project_val
-          });
-          if (!(date_val in all_dates)){
-            all_dates[date_val] = true;
-          }
-          if (!(project_val in unique_projects)){
-            unique_projects[project_val] = {};
-          }
-          unique_projects[project_val][date_val]=true;
-      }
-      console.log(data)
-
-      for (p in unique_projects){
-        for (dt in all_dates) {
-          if (!(dt in unique_projects[p])){
-            data.push({
-              "date": dt,
-              "value": 0,
-              "project": p
-            });
-          }
-        }
-      }
-
-
-      data.forEach(function(d) {
-        d.date = format.parse(d.date);
-        d.value = +d.value;
-        if (d.project in metadata){
-          d.color = metadata[d.project]['color']
-          d.link = metadata[d.project]['link']
-          d.order = metadata[d.project]['order']
-          d.description = metadata[d.project]['description']
-        } else {
-          d.color = '#111111'
-          d.link = '#'
-          d.order = 1
-          d.description = ''
-        }
-      });
-
-      function compare( a, b ) {
-        if ( b.order > a.order ){
-          return -1;
-        }
-        if ( a.order > b.order ){
-          return 1;
-        }
-        if ( b.date > a.date ){
-          return -1;
-        }
-        if ( a.date > b.date ){
-          return 1;
-        }
-        return 0;
-      }
-
-      data.sort(compare);
-
-      var layers = stack(nest.entries(data));
-      console.log((layers[0].values))
-
-      y.domain(d3.extent(data, function(d) { return d.date; }));
-      x.domain([0, 1.05*d3.max(data, function(d) { return d.y0 + d.y; })]);
-
-      svg.selectAll(".layer")
-          .data(layers)
-        .enter().append("a")
-          .attr("xlink:href", function(d) { return d.values[0].link; })
-          .append("path")
-          .attr("class", "layer")
-          .attr("opacity", 0.8)
-          .attr("d", function(d) { return area(d.values); })
-          .style("fill", function(d) { return d.values[0].color; });
-
-      svg.selectAll(".layer").transition()
-        .duration(1)
-        .attr("opacity", 0.8);
-
-      prefer_x_width = 100
-      min_x_width = 50
-      x_width_step = 5
-
-      function transform_func(d){
-        txt_len = d.values[0].project.length
-        for (width_cutoff = prefer_x_width; width_cutoff > min_x_width; width_cutoff-=x_width_step){
-          min_y = 100000
-          min_xl = 0
-          min_xr = 0
-          for (i=0; i < d.values.length; i++){
-            y_val = y(d.values[i].date)
-            xl_val = x(d.values[i].y0)
-            xr_val = x(d.values[i].y0+d.values[i].y)
-            if ((xr_val-xl_val)>width_cutoff && y_val < min_y ){
-              min_y = y_val
-              min_xl = xl_val
-              min_xr = xr_val
-            }
-          }
-          min_x = (min_xl + min_xr)/2.
-          if (min_x >= width_cutoff) {
-            scale = (min_xr-min_xl)/Math.sqrt(txt_len)/50
-            return "translate("+min_x+","+(min_y-10)+") scale("+scale+") translate(-"+(4*txt_len)+",30)"
-          }
-        }
-      }
-      function visible_func(d){
-        min_y = 100000
-        min_xl = 0
-        min_xr = 0
-        txt_len = d.values[0].project.length
-        for (i=0; i < d.values.length; i++){
-          y_val = y(d.values[i].date)
-          xl_val = x(d.values[i].y0)
-          xr_val = x(d.values[i].y0+d.values[i].y)
-          if ((xr_val-xl_val)>min_x_width && y_val < min_y ){
-            min_y = y_val
-            min_xl = xl_val
-            min_xr = xr_val
-          }
-        }
-        return (min_xr-min_xl) < min_x_width+x_width_step ? 'hidden' : 'visible'
-      }
-      svg.selectAll("text")
-          .data(layers)
-        .enter().append("text")
-        .attr('class','nohover')
-        .attr("fill", '#333')
-        .attr("visibility", visible_func)
-        .attr("transform", transform_func)
-        .text((d) => d.values[0].project);
-
-      max_date = d3.max(data, function(d) { return d.date; });
-      min_date = d3.min(data, function(d) { return d.date; });
-      var dateArray = d3.time.scale()
-                .domain([new Date(min_date.getFullYear(), 12, 1), new Date(max_date.getFullYear()-1, 12, 1)])
-                .ticks(d3.time.years, 1);
-      dateArray.push(max_date)
-      const monthNames = ["January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-      ];
-      yAxis = yAxis.tickValues(dateArray)
-        .tickFormat(d => ('<- ' + ((d==max_date) ? (monthNames[d.getMonth()]+', '+d.getFullYear()) : d.getFullYear()-1)));
-
-      svg.append("g")
-          .attr("class", "yaxis")
-          .call(yAxis.orient("left"))
-          .selectAll("text")
-            .style("text-anchor", "end")
-            .style("color", "#999")
-            .attr("dx", ".4em")
-            .attr("dy", "-.6em")
-            .attr("transform", "rotate(-90)" );
-
-      svg.selectAll(".layer")
-        .on("mouseover", function(d, i) {
-          svg.selectAll(".layer").transition()
-            .duration(100)
-            .attr("opacity", function(d, j) {
-              return j != i ? 0.8 : 1;
-        })})
-        .on("mousemove", function(d, i) {
-
-          mouse = d3.mouse(document.body);
-          mousex = mouse[0];
-          mousey = mouse[1];
-          f = d.values[0]
-          var date = f.date
-          txt_width = f.description.length
-          tooltip
-            .style("left", (mousex-txt_width*4) +"px")
-            .style("top", (mousey+100) +"px")
-            .html("<div class='key'>" + f.project + "</div><div class='desc'>"+f.description+"</div>")
-            .style("visibility", "visible");
-        })
-        .on("mouseout", function(d, i) {
-          svg.selectAll(".layer").transition()
-            .duration(100)
-            .attr("opacity", 0.8);
-          tooltip.style("visibility", "hidden");
-        });
-
-        var gradient = svg.append("defs")
-          .append("linearGradient")
-          .attr("id", "gradient")
-          .attr("x1", "100%")
-          .attr("y1", "100%")
-          .attr("x2", "100%")
-          .attr("y2", "0%")
-          .attr("spreadMethod", "pad");
-
-        gradient.append("stop")
-          .attr("offset", "0%")
-          .attr("stop-color", "#000")
-          .attr("stop-opacity", 1);
-
-        gradient.append("stop")
-          .attr("offset", "100%")
-          .attr("stop-color", "#000")
-          .attr("stop-opacity", 0);
-
-        svg.append("rect")
-          .attr('class','nohover')
-          .attr("width", 2*width)
-          .attr("height", height/3)
-          .attr("x", -width/2)
-          .attr("y", 2*height/3)
-          .style("fill", "url(#gradient)");
-        document.getElementById("loading-bar-spinner").style.display = "none";
-        // Add 'curtain' rectangle to hide entire graph
-        var curtain = svg.append('rect')
-         .attr('x', -1 * width)
-         .attr('y', -1 * height)
-         .attr('height', height)
-         .attr('width', width)
-         .attr('class', 'curtain')
-         .attr('transform', 'rotate(180)')
-         .style('fill', '#222')
-
-        // Create a shared transition for anything we're animating
-        var t = svg.transition()
-         .delay(100)
-         .duration(3000)
-         .ease('linear')
-         .each('end', function() {
-           d3.select('line.guide')
-             .transition()
-             .style('opacity', 0)
-             .remove()
-         });
-
-        t.select('rect.curtain')
-          .attr('height', 0);
-        t.select('line.guide')
-          .attr('transform', 'translate(' + height + ', 0)');
-
+  Promise.all([gviz("links"), gviz("history")]).then(function (res) {
+    var meta = {};
+    res[0].forEach(function (r) {
+      var p = cell(r, 0); if (!p || p.v == null) return;
+      meta[p.v] = {
+        color: cell(r, 1) ? cell(r, 1).v : "#888",
+        link: cell(r, 2) ? cell(r, 2).v : "#",
+        order: cell(r, 3) ? +cell(r, 3).v : 9,
+        description: cell(r, 4) ? cell(r, 4).v || "" : ""
+      };
     });
 
+    var byProject = {}, minD = null, maxD = null;
+    res[1].forEach(function (r) {
+      var p = cell(r, 0), v = cell(r, 1), d = parseDate(cell(r, 2));
+      if (!p || p.v == null || !d || !v || v.v == null) return;
+      var key = +d;
+      byProject[p.v] = byProject[p.v] || {};
+      byProject[p.v][key] = (byProject[p.v][key] || 0) + (+v.v);
+      if (!minD || d < minD) minD = d;
+      if (!maxD || d > maxD) maxD = d;
+    });
+    var months = d3.time.months(minD, d3.time.month.offset(maxD, 1));
+
+    var names = Object.keys(byProject);
+    var firstSeen = {};
+    names.forEach(function (n) { firstSeen[n] = d3.min(Object.keys(byProject[n]).map(Number)); });
+    names.sort(function (a, b) {
+      var oa = meta[a] ? meta[a].order : 9, ob = meta[b] ? meta[b].order : 9;
+      return oa - ob || firstSeen[a] - firstSeen[b];
+    });
+
+    var raw = names.map(function (n) {
+      var m = meta[n] || { color: "#888", link: "#", order: 9, description: "" };
+      var vals = months.map(function (d) { return { date: d, value: byProject[n][+d] || 0 }; });
+      var active = vals.filter(function (v) { return v.value > 0; });
+      return {
+        project: n, color: m.color, link: m.link, description: m.description,
+        from: active.length ? active[0].date : null,
+        to: active.length ? active[active.length - 1].date : null,
+        values: vals
+      };
+    });
+
+    layers = d3.layout.stack().offset("silhouette")
+      .values(function (d) { return d.values; })
+      .x(function (d) { return d.date; })
+      .y(function (d) { return d.value; })(raw);
+
+    document.getElementById("loading-bar-spinner").style.display = "none";
+    draw();
+    window.addEventListener("resize", function () {
+      clearTimeout(window.__histT);
+      window.__histT = setTimeout(function () {
+        if (document.getElementById("chart").clientWidth !== lastWidth) draw();
+      }, 150);
+    });
+  }).catch(function (e) {
+    document.getElementById("loading-bar-spinner").style.display = "none";
+    document.getElementById("chart").innerHTML = '<div class="chart-error">The timeline data could not be loaded right now.</div>';
+    console.error(e);
   });
-}
+
+  function draw() {
+    var el = document.getElementById("chart");
+    el.innerHTML = "";
+    hideTip();
+    var W = el.clientWidth; lastWidth = W;
+    var small = W < 600;
+    var margin = { top: 28, right: small ? 4 : 12, bottom: 24, left: small ? 40 : 56 };
+    var innerW = W - margin.left - margin.right;
+    var monthPx = small ? 16 : 24;
+    var dates = layers[0].values.map(function (v) { return v.date; });
+    var innerH = (dates.length - 1) * monthPx;
+
+    var y = d3.time.scale().domain(d3.extent(dates)).range([innerH, 0]);
+    var x = d3.scale.linear()
+      .domain([0, d3.max(layers, function (l) { return d3.max(l.values, function (v) { return v.y0 + v.y; }); })])
+      .range([0, innerW]);
+
+    var svg = d3.select(el).append("svg")
+      .attr("width", W).attr("height", innerH + margin.top + margin.bottom);
+    var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+    // year grid
+    var grid = g.append("g").attr("class", "grid");
+    var years = d3.time.years(dates[0], dates[dates.length - 1]);
+    grid.selectAll("line").data(years).enter().append("line")
+      .attr("x1", -margin.left + 4).attr("x2", innerW)
+      .attr("y1", y).attr("y2", y);
+    grid.selectAll("text.yr").data(years).enter().append("text").attr("class", "yr")
+      .attr("x", -8).attr("y", function (d) { return y(d) - 6; })
+      .attr("text-anchor", "end")
+      .text(function (d) { return d.getFullYear(); });
+    var last = dates[dates.length - 1];
+    grid.append("text").attr("class", "now")
+      .attr("x", -8).attr("y", -10).attr("text-anchor", "end")
+      .text(monthNames[last.getMonth()] + " " + last.getFullYear());
+
+    var area = d3.svg.area().interpolate("basis")
+      .y(function (d) { return y(d.date); })
+      .x0(function (d) { return x(d.y0); })
+      .x1(function (d) { return x(d.y0 + d.y); });
+
+    var bands = g.append("g").selectAll("path").data(layers).enter().append("path")
+      .attr("class", function (d) { return "band" + (goodLink(d.link) ? " linked" : ""); })
+      .attr("d", function (d) { return area(d.values); })
+      .style("fill", function (d) { return d.color; })
+      .style("stroke", "#222").style("stroke-width", 0.6);
+
+    // labels: one per continuous stretch of activity, at its widest month
+    var lab = g.append("g");
+    var maxFs = small ? 22 : 34, minFs = small ? 8 : 9;
+    layers.forEach(function (layer, li) {
+      var runs = [], cur = null;
+      layer.values.forEach(function (v, i) {
+        if (v.value > 0) { if (!cur) { cur = []; runs.push(cur); } cur.push(i); } else cur = null;
+      });
+      runs.forEach(function (run) {
+        var best = run[0];
+        run.forEach(function (i) { if (layer.values[i].y > layer.values[best].y) best = i; });
+        var v = layer.values[best];
+        var bw = (x(v.y0 + v.y) - x(v.y0)) * 0.72;
+        var cx = x(v.y0) + (x(v.y0 + v.y) - x(v.y0)) / 2;
+        var t = lab.append("text").attr("class", "band-label").attr("data-li", li)
+          .attr("text-anchor", "middle").attr("dominant-baseline", "central")
+          .style("font-size", "10px").style("fill", textColor(layer.color)).text(layer.project);
+        var per = t.node().getComputedTextLength() / 10;
+        var fs = Math.min(maxFs, (bw - 10) / per, run.length * monthPx * 0.8);
+        if (fs < minFs) { t.remove(); return; }
+        t.style("font-size", fs + "px");
+        var half = t.node().getComputedTextLength() / 2 + 2;
+        t.attr("x", Math.max(half, Math.min(innerW - half, cx)))
+          .attr("y", Math.max(fs / 2, y(v.date)));
+      });
+    });
+
+    // bottom fade into the background
+    var defs = svg.append("defs").append("linearGradient").attr("id", "hist-fade")
+      .attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 1);
+    defs.append("stop").attr("offset", "0%").attr("stop-color", "#222").attr("stop-opacity", 0);
+    defs.append("stop").attr("offset", "100%").attr("stop-color", "#222").attr("stop-opacity", 1);
+    g.append("rect").attr("x", -margin.left).attr("width", W).attr("y", innerH - 160).attr("height", 162)
+      .style("fill", "url(#hist-fade)").style("pointer-events", "none");
+
+    function activate(li) {
+      el.classList.add("chart-dim");
+      bands.classed("active", function (d, i) { return i === li; });
+      lab.selectAll("text").classed("active", function () { return +this.getAttribute("data-li") === li; });
+    }
+    function deactivate() {
+      el.classList.remove("chart-dim");
+      bands.classed("active", false);
+      lab.selectAll("text").classed("active", false);
+    }
+
+    bands
+      .on("mouseenter", function (d, i) { if (canHover) { activate(i); showTip(d); } })
+      .on("mousemove", function () { if (canHover) placeTip(d3.event.clientX, d3.event.clientY); })
+      .on("mouseleave", function () { if (canHover) { deactivate(); hideTip(); } })
+      .on("click", function (d, i) {
+        if (!canHover && tipFor !== d) {
+          activate(i); showTip(d); placeTip(d3.event.clientX, d3.event.clientY);
+          return;
+        }
+        if (goodLink(d.link)) window.location.href = d.link;
+      });
+    if (!canHover) {
+      document.addEventListener("click", function (e) {
+        if (!e.target.classList || !e.target.classList.contains("band")) { deactivate(); hideTip(); }
+      });
+    }
+
+    svg.style("opacity", 0).transition().duration(600).style("opacity", 1);
+  }
+
+  function span(d) {
+    if (!d.from) return "";
+    var a = d.from.getFullYear(), b = d.to.getFullYear();
+    return a === b ? String(a) : a + " – " + b;
+  }
+  function showTip(d) {
+    tipFor = d;
+    tip.innerHTML =
+      '<div class="name"><span class="swatch" style="background:' + d.color + '"></span>' + d.project + '</div>' +
+      (d.description ? '<div class="desc">' + d.description + '</div>' : '') +
+      '<div class="meta">' + span(d) + (goodLink(d.link) ? (canHover ? ' · click to open' : ' · tap again to open') : '') + '</div>';
+    tip.classList.add("show");
+  }
+  function placeTip(cx, cy) {
+    var r = tip.getBoundingClientRect();
+    var left = cx + 16, top = cy + 16;
+    if (left + r.width > window.innerWidth - 8) left = cx - r.width - 16;
+    if (left < 8) left = 8;
+    if (top + r.height > window.innerHeight - 8) top = cy - r.height - 16;
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hideTip() { tipFor = null; tip.classList.remove("show"); }
+})();
 </script>
