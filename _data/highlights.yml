@@ -1,0 +1,53 @@
+- name: SolarScan
+  img: solarscan_app1.jpg
+  url: https://solarscan.appspot.com
+  desc: App with automated detection of solar panels from aerial imagery.
+  links:
+    - { label: demo, url: "https://solarscan.appspot.com" }
+    - { label: writeup, url: "https://opus.stedden.org/2025/02/solar-pv-map-detection/" }
+- name: BCAUS
+  img: bcaus.png
+  url: https://bmcmedresmethodol.biomedcentral.com/articles/10.1186/s12874-021-01383-x
+  desc: Causal inference method using deep learning.
+  links:
+    - { label: paper, url: "https://bmcmedresmethodol.biomedcentral.com/articles/10.1186/s12874-021-01383-x" }
+- name: story2hallucination
+  img: story2hallucination.png
+  url: https://opus.stedden.org/2021/01/story2hallucination/
+  desc: Modification of the deep learning text-to-image algorithm BigSleep for generating hallucinatory videos from stories.
+  links:
+    - { label: sample, url: "https://opus.stedden.org/attention" }
+    - { label: writeup, url: "https://opus.stedden.org/2021/01/story2hallucination/" }
+- name: solar ebike
+  img: ebike.png
+  url: https://opus.stedden.org/2021/01/ebike-solar-trailer/
+  desc: Ebike and trailer carrying solar panels for traveling 5000 miles across the US.
+  links:
+    - { label: blog, url: "https://opus.stedden.org/2021/01/ebike-solar-trailer/" }
+    - { label: presentation, url: "https://docs.google.com/presentation/d/e/2PACX-1vS5_Nfz7WoQzMFzU_XxTa7ujMqZExpBKGCPobkhZegg6T-k7OQh3sQyeRlAdu-RIjd-eJAuFpO_NkEy/pub?start=false&loop=false&delayms=3000" }
+- name: robot chef
+  img: braccio.png
+  url: https://opus.stedden.org/2020/09/su-chef-slices/
+  desc: Functioning robot and in silico simulation of vegetable sorting and slicing.
+  links:
+    - { label: writeup, url: "https://opus.stedden.org/2020/09/su-chef-slices/" }
+- name: uprising chess
+  img: uprisingchess.png
+  url: https://uprisingchess.web.app
+  desc: Alternative rules of chess where the pawns rise up, complete with a functional AI.
+  links:
+    - { label: game, url: "https://uprisingchess.web.app" }
+    - { label: writeup, url: "https://opus.stedden.org/2021/10/uprising-chess.html" }
+- name: soft matter physics
+  img: contract.gif
+  url: https://opus.stedden.org/2017/08/theseus-and-cell-phd-dissertation-story/
+  desc: Physical model of embryonic cell shape change.
+  links:
+    - { label: blog, url: "https://opus.stedden.org/2017/08/theseus-and-cell-phd-dissertation-story/" }
+    - { label: paper, url: "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005811" }
+- name: filament findings
+  img: filament.png
+  url: https://www.youtube.com/watch?v=j7szkheaqCY
+  desc: Art and science collaboration creating compostable plastic sculptures of cellular morphology.
+  links:
+    - { label: video, url: "https://www.youtube.com/watch?v=j7szkheaqCY" }
