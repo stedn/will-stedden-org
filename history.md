@@ -192,30 +192,52 @@ layout: footerless
       .style("fill", function (d) { return d.color; })
       .style("stroke", "#222").style("stroke-width", 0.6);
 
-    // labels: one per continuous stretch of activity, at its widest month
+    // labels: one per continuous stretch of activity, placed where the text
+    // fits inside the band as actually drawn (the basis curve, not the raw points)
     var lab = g.append("g");
-    var maxFs = small ? 22 : 34, minFs = small ? 8 : 9;
+    var maxFs = small ? 20 : 30, minFs = small ? 8 : 9;
+    var n = dates.length;
+    function basisAt(arr, t) {
+      var i = Math.floor(t), c = function (k) { return arr[Math.max(0, Math.min(n - 1, k))]; };
+      if (t === i) return (i === 0 || i === n - 1) ? arr[i] : (c(i - 1) + 4 * c(i) + c(i + 1)) / 6;
+      return (c(i - 1) + 23 * c(i) + 23 * c(i + 1) + c(i + 2)) / 48;
+    }
+    var stepPx = monthPx / 2, nS = 2 * (n - 1) + 1;
     layers.forEach(function (layer, li) {
+      var lo = layer.values.map(function (v) { return x(v.y0); });
+      var hi = layer.values.map(function (v) { return x(v.y0 + v.y); });
+      var L = [], R = [];
+      for (var k = 0; k < nS; k++) { L.push(basisAt(lo, k / 2)); R.push(basisAt(hi, k / 2)); }
+
       var runs = [], cur = null;
       layer.values.forEach(function (v, i) {
-        if (v.value > 0) { if (!cur) { cur = []; runs.push(cur); } cur.push(i); } else cur = null;
+        if (v.value > 0) { if (!cur) { cur = [i, i]; runs.push(cur); } else cur[1] = i; } else cur = null;
       });
+      if (!runs.length) return;
+      var t = lab.append("text").style("font-size", "10px").text(layer.project);
+      var per = t.node().getComputedTextLength() / 10;
+      t.remove();
+
       runs.forEach(function (run) {
-        var best = run[0];
-        run.forEach(function (i) { if (layer.values[i].y > layer.values[best].y) best = i; });
-        var v = layer.values[best];
-        var bw = (x(v.y0 + v.y) - x(v.y0)) * 0.72;
-        var cx = x(v.y0) + (x(v.y0 + v.y) - x(v.y0)) / 2;
-        var t = lab.append("text").attr("class", "band-label").attr("data-li", li)
+        var best = null;
+        for (var c = 2 * run[0]; c <= 2 * run[1]; c++) {
+          for (var fs = maxFs; fs >= minFs; fs--) {
+            var h = Math.ceil(fs * 0.5 / stepPx);
+            var mL = -Infinity, mR = Infinity;
+            for (var k = Math.max(0, c - h); k <= Math.min(nS - 1, c + h); k++) { if (L[k] > mL) mL = L[k]; if (R[k] < mR) mR = R[k]; }
+            var room = mR - mL - per * fs;
+            if (room >= Math.max(6, fs * 0.5)) {
+              if (!best || fs > best.fs || (fs === best.fs && room > best.room))
+                best = { fs: fs, room: room, x: (mL + mR) / 2, y: innerH - c * stepPx };
+              break;
+            }
+          }
+        }
+        if (!best) return;
+        lab.append("text").attr("class", "band-label").attr("data-li", li)
           .attr("text-anchor", "middle").attr("dominant-baseline", "central")
-          .style("font-size", "10px").style("fill", textColor(layer.color)).text(layer.project);
-        var per = t.node().getComputedTextLength() / 10;
-        var fs = Math.min(maxFs, (bw - 10) / per, run.length * monthPx * 0.8);
-        if (fs < minFs) { t.remove(); return; }
-        t.style("font-size", fs + "px");
-        var half = t.node().getComputedTextLength() / 2 + 2;
-        t.attr("x", Math.max(half, Math.min(innerW - half, cx)))
-          .attr("y", Math.max(fs / 2, y(v.date)));
+          .style("font-size", best.fs + "px").style("fill", textColor(layer.color))
+          .attr("x", best.x).attr("y", best.y).text(layer.project);
       });
     });
 
