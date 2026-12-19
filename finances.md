@@ -64,7 +64,7 @@ layout: default
 
 <div class="fin">
   <h1>Household finances</h1>
-  <div class="fin-sub">What we spend, by category, every quarter since 2014.</div>
+  <div class="fin-sub">What we earn and spend, every quarter since 2014.</div>
 
   <div class="fin-controls">
     <div class="fin-group"><span>range</span><div class="fin-seg" id="fin-range">
@@ -74,7 +74,7 @@ layout: default
       <button data-v="q" class="on">quarter</button><button data-v="y">year</button>
     </div></div>
     <div class="fin-group"><span>view</span><div class="fin-seg" id="fin-view">
-      <button data-v="stack" class="on">amounts</button><button data-v="share">share</button><button data-v="lines">trends</button>
+      <button data-v="stack" class="on">amounts</button><button data-v="share">share</button><button data-v="lines">trends</button><button data-v="income">income</button>
     </div></div>
     <div class="fin-group"><span>whose</span><div class="fin-seg" id="fin-scale">
       <button data-v="all" class="on">household</button><button data-v="mine">my share</button>
@@ -84,8 +84,8 @@ layout: default
 
   <div class="fin-tiles" id="fin-tiles"></div>
 
-  <div class="fin-legend" id="fin-legend"></div>
-  <div class="fin-hint">click a category to hide it &middot; double-click to show only that one &middot; * partial year</div>
+  <div id="fin-cats"><div class="fin-legend" id="fin-legend"></div>
+  <div class="fin-hint">click a category to hide it &middot; double-click to show only that one &middot; * partial year</div></div>
 
   <div id="fin-chart"></div>
   <div class="fin-ov-label">drag across this strip to zoom to any window</div>
@@ -160,6 +160,11 @@ layout: default
     });
     Q.sort(function (a, b) { return a.key - b.key; });
     state.lo = 0; state.hi = Q.length - 1;
+    var qv = new URLSearchParams(location.search).get("view");
+    if (["stack", "share", "lines", "income"].indexOf(qv) >= 0) {
+      state.view = qv;
+      document.querySelectorAll("#fin-view button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === qv); });
+    }
     buildControls(); render();
     var lastW = 0;
     window.addEventListener("resize", function () {
@@ -217,7 +222,12 @@ layout: default
       state.hi = n - 1;
       state.lo = state.range === "all" ? 0 : Math.max(0, n - 4 * +state.range);
     });
-    seg("fin-period", "period"); seg("fin-view", "view"); seg("fin-scale", "scale");
+    seg("fin-period", "period");
+    seg("fin-view", "view", function () {
+      var u = new URL(location.href);
+      if (state.view === "stack") u.searchParams.delete("view"); else u.searchParams.set("view", state.view);
+      history.replaceState(null, "", u);
+    }); seg("fin-scale", "scale");
     document.getElementById("fin-income").addEventListener("change", function (e) { state.income = e.target.checked; render(); });
 
     var leg = document.getElementById("fin-legend");
@@ -249,7 +259,9 @@ layout: default
 
   function render() {
     document.querySelectorAll(".fin-chip").forEach(function (b) { b.classList.toggle("off", !!state.hidden[b.getAttribute("data-id")]); });
-    document.getElementById("fin-income").parentNode.style.display = state.view === "share" ? "none" : "";
+    var incv = state.view === "income";
+    document.getElementById("fin-income").parentNode.style.display = (state.view === "share" || incv) ? "none" : "";
+    document.getElementById("fin-cats").style.display = incv ? "none" : "";
     var P = periods();
     renderTiles(P); renderChart(P); renderOverview(); renderTable(P);
   }
@@ -287,11 +299,13 @@ layout: default
     var svg = d3.select(el).append("svg").attr("width", W).attr("height", H);
     var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
     var x = d3.scaleBand().domain(P.map(function (p) { return p.label; })).range([0, iw]).paddingInner(P.length > 30 ? 0.12 : 0.22).paddingOuter(0.05);
-    var share = state.view === "share", lines = state.view === "lines";
+    var share = state.view === "share", lines = state.view === "lines", incv = state.view === "income";
+    if (incv) vg = GROUPS;
     var ymax = share ? 1 : lines ? d3.max(P, function (p) { return d3.max(vg, function (gr) { return p.g[gr.id]; }); })
                                  : d3.max(P, function (p) { return p.shown; });
     if (!share && state.income && !lines) ymax = Math.max(ymax, d3.max(P, function (p) { return p.income; }) || 0);
     if (!share && state.income && lines) ymax = Math.max(ymax, d3.max(P, function (p) { return p.income; }) || 0);
+    if (incv) ymax = d3.max(P, function (p) { return Math.max(p.income, p.total); });
     var y = d3.scaleLinear().domain([0, (ymax || 1) * (share ? 1 : 1.05)]).nice().range([ih, 0]);
     var yFmt = share ? d3.format(".0%") : fmtK;
 
@@ -305,7 +319,19 @@ layout: default
       .call(d3.axisBottom(x).tickValues(tickVals).tickFormat(function (l) { if (state.period === "q") return l.slice(3); var pp = P.find(function (p) { return p.label === l; }); return pp && pp.partial ? l + "*" : l; }).tickSizeOuter(0));
 
     var cx = function (p) { return x(p.label) + x.bandwidth() / 2; };
-    if (!lines) {
+    if (incv) {
+      var INC = "#338ced", SPD = "#e76624";
+      g.append("path").datum(P).attr("fill", "rgba(255,255,255,.07)")
+        .attr("d", d3.area().x(cx).y0(function (p) { return y(p.total); }).y1(function (p) { return y(p.income); }).curve(d3.curveMonotoneX));
+      [["income", INC, "income after tax"], ["total", SPD, "spending"]].forEach(function (s2) {
+        g.append("path").datum(P).attr("fill", "none").attr("stroke", s2[1]).attr("stroke-width", 2)
+          .attr("d", d3.line().x(cx).y(function (p) { return y(p[s2[0]]); }).curve(d3.curveMonotoneX));
+      });
+      var lastP = P[P.length - 1], yi = y(lastP.income), ys = y(lastP.total);
+      if (Math.abs(yi - ys) < 16) { if (yi <= ys) { yi -= 8; ys += 8; } else { yi += 8; ys -= 8; } }
+      g.append("text").attr("x", iw).attr("y", yi - 8).attr("text-anchor", "end").attr("fill", "#efefef").style("font-size", "12px").text("income after tax");
+      g.append("text").attr("x", iw).attr("y", ys + 16).attr("text-anchor", "end").attr("fill", "#efefef").style("font-size", "12px").text("spending");
+    } else if (!lines) {
       P.forEach(function (p) {
         var base = 0, denom = share ? (p.shown || 1) : 1;
         vg.forEach(function (gr) {
@@ -323,7 +349,7 @@ layout: default
           .attr("d", d3.line().x(cx).y(function (p) { return y(p.g[gr.id]); }).curve(d3.curveMonotoneX));
       });
     }
-    if (!share && state.income) {
+    if (!share && !incv && state.income) {
       g.append("path").datum(P).attr("fill", "none").attr("stroke", "#efefef").attr("stroke-width", 2).attr("stroke-dasharray", "5 4")
         .attr("d", d3.line().x(cx).y(function (p) { return y(p.income); }).curve(d3.curveMonotoneX));
       var last = P[P.length - 1];
@@ -404,6 +430,19 @@ layout: default
     tip.innerHTML = "";
     function div(cls, text) { var d = document.createElement("div"); d.className = cls; d.textContent = text; tip.appendChild(d); return d; }
     div("t-head", p.label + (p.partial ? " (partial year)" : ""));
+    if (state.view === "income") {
+      div("t-total", fmt(p.income - p.total) + " saved");
+      [["#338ced", fmt(p.income), "income after tax"], ["#e76624", fmt(p.total), "spending"],
+       [null, p.income > 0 ? d3.format(".0%")((p.income - p.total) / p.income) : "–", "savings rate"]].forEach(function (rw) {
+        var r = document.createElement("div"); r.className = "t-row";
+        var k = document.createElement("i"); k.className = "t-key"; k.style.background = rw[0] || "transparent";
+        var b = document.createElement("b"); b.textContent = rw[1];
+        var sp = document.createElement("span"); sp.textContent = rw[2];
+        r.appendChild(k); r.appendChild(b); r.appendChild(sp); tip.appendChild(r);
+      });
+      tip.classList.add("show");
+      return;
+    }
     div("t-total", fmt(p.shown) + (vg.length < GROUPS.length ? " selected" : " spent"));
     if (p.income) div("t-inc", "income " + fmt(p.income) + " · saved " + fmt(p.income - p.total));
     vg.slice().reverse().forEach(function (gr) {
