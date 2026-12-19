@@ -25,7 +25,7 @@ layout: default
   <div class="home-text">
     <h1>Hi! I'm <strong>Will Stedden</strong>&mdash;parent, data scientist, environmentalist, amateur scifi writer, and general tinkerer.</h1>
     <p>I live in Berkeley with my partner and our baby. My career has spanned <a href="https://munrolab.uchicago.edu/events/">biophysics</a>, <a href="https://color.com">genomics</a>, <a href="https://www.businesswire.com/news/home/20231031466123/en/Sonic-Foundrys-Vidable-Launches-AI-Video-Platform">generative AI</a>, <a href="https://boomitra.com/">agriculture</a>, and now <a href="https://sprinterhealth.com">healthcare logistics</a>.</p>
-    <p>In my personal time, my top priority is raising a kid. I'm also <a href="https://opus.stedden.org/fiction">writing science fiction</a> and <a href="https://solarpunktravel.org/">touring via sustainable transportation</a>. You can see highlights from my career and hobby projects <a href="/highlights">here</a>, or every project over time on my <a href="/history">cv</a>.</p>
+    <p>In my personal time I'm raising a kid, <a href="https://opus.stedden.org/fiction">writing science fiction</a>, and <a href="https://solarpunktravel.org/">touring via sustainable transportation</a>. You can see highlights from my career and hobby projects <a href="/highlights">here</a>, or every project over time on my <a href="/history">cv</a>.</p>
     <p class="home-contact">Get in touch on <a href="https://linkedin.com/in/willstedden">linkedin</a>, <a href="https://github.com/stedn">github</a>, or at <a href="mailto:will.stedden@gmail.com">will.stedden@gmail.com</a>.</p>
   </div>
 </div>
