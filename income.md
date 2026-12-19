@@ -34,6 +34,9 @@ fetch("https://docs.google.com/spreadsheets/d/1Yp7CPoeeuPLLBhxKRa4SIzQBT_PXXti8u
 
   var income_data = [];
   for (var i = 0; i < meta_result.table.rows.length; i += 1) {
+      var row = meta_result.table.rows[i].c;
+      // skip rows without a month (e.g. the yearly summary rows at the bottom of the sheet)
+      if (!row[0] || !row[0].f || !row[1] || !row[2]) continue;
       income_data.push({
           "month": meta_result.table.rows[i].c[0].f,
           "income": meta_result.table.rows[i].c[2].v,
