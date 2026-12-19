@@ -64,7 +64,7 @@ layout: default
 
 <div class="fin">
   <h1>Household finances</h1>
-  <div class="fin-sub">What we earn and spend, every quarter since 2014.</div>
+  <div class="fin-sub">What we earn and spend, every quarter since 2014, and how we split it.</div>
 
   <div class="fin-controls">
     <div class="fin-group"><span>range</span><div class="fin-seg" id="fin-range">
@@ -74,9 +74,9 @@ layout: default
       <button data-v="q" class="on">quarter</button><button data-v="y">year</button>
     </div></div>
     <div class="fin-group"><span>view</span><div class="fin-seg" id="fin-view">
-      <button data-v="stack" class="on">amounts</button><button data-v="share">share</button><button data-v="lines">trends</button><button data-v="income">income</button>
+      <button data-v="stack" class="on">amounts</button><button data-v="share">share</button><button data-v="lines">trends</button><button data-v="income">income</button><button data-v="split">split</button>
     </div></div>
-    <div class="fin-group"><span>whose</span><div class="fin-seg" id="fin-scale">
+    <div class="fin-group" id="fin-whose"><span>whose</span><div class="fin-seg" id="fin-scale">
       <button data-v="all" class="on">household</button><button data-v="mine">my share</button>
     </div></div>
     <label class="fin-check"><input type="checkbox" id="fin-income"> income line</label>
@@ -116,7 +116,7 @@ layout: default
   ];
   var state = { range: "all", lo: 0, hi: 0, period: "q", view: "stack", scale: "all", income: false, hidden: {} };
   var Q = [];          // quarters: {key, date, label, year, cats:{}, income, wInc, wExp}
-  var tip = document.getElementById("fin-tip");
+  var tip = document.getElementById("fin-tip"), P0label = "";
   var fmt = d3.format("$,.0f");
   var fmtK = function (v) { return Math.abs(v) >= 1000 ? "$" + d3.format(",.1~f")(v / 1000) + "k" : fmt(v); };
 
@@ -159,9 +159,22 @@ layout: default
       Q.push(q);
     });
     Q.sort(function (a, b) { return a.key - b.key; });
+    // The Split sheet holds my share of cumulative income/spending since 2014.
+    // Recover each quarter's own share from consecutive cumulative values.
+    var cI = 0, cE = 0, pI = 0, pE = 0;
+    Q.forEach(function (q) {
+      var e = 0; for (var c in q.cats) e += q.cats[c];
+      var s = splitBy[q.key], nI = cI + q.income, nE = cE + e;
+      if (s) {
+        q.wInc = q.income > 0 ? Math.max(0, Math.min(1, (s.i * nI - pI * cI) / q.income)) : s.i;
+        q.wExp = e > 0 ? Math.max(0, Math.min(1, (s.e * nE - pE * cE) / e)) : s.e;
+        pI = s.i; pE = s.e;
+      }
+      cI = nI; cE = nE;
+    });
     state.lo = 0; state.hi = Q.length - 1;
     var qv = new URLSearchParams(location.search).get("view");
-    if (["stack", "share", "lines", "income"].indexOf(qv) >= 0) {
+    if (["stack", "share", "lines", "income", "split"].indexOf(qv) >= 0) {
       state.view = qv;
       document.querySelectorAll("#fin-view button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === qv); });
     }
@@ -186,15 +199,19 @@ layout: default
     var out = [], byYear = {};
     for (var i = state.lo; i <= state.hi; i++) {
       var q = Q[i], fE = state.scale === "mine" ? q.wExp : 1, fI = state.scale === "mine" ? q.wInc : 1;
-      var row = { label: q.label, date: q.date, n: 1, cats: {}, income: q.income * fI };
-      for (var c in q.cats) row.cats[c] = q.cats[c] * fE;
+      var row = { label: q.label, date: q.date, n: 1, cats: {}, income: q.income * fI, hI: q.income, mI: q.income * q.wInc, hE: 0, mE: 0 };
+      for (var c in q.cats) { row.cats[c] = q.cats[c] * fE; row.hE += q.cats[c]; row.mE += q.cats[c] * q.wExp; }
       if (state.period === "q") { out.push(row); continue; }
       var y = byYear[q.year];
-      if (!y) { y = byYear[q.year] = { label: String(q.year), date: new Date(q.year, 0, 1), n: 0, cats: {}, income: 0 }; out.push(y); }
-      y.n++; y.income += row.income;
+      if (!y) { y = byYear[q.year] = { label: String(q.year), date: new Date(q.year, 0, 1), n: 0, cats: {}, income: 0, hI: 0, mI: 0, hE: 0, mE: 0 }; out.push(y); }
+      y.n++; y.income += row.income; y.hI += row.hI; y.mI += row.mI; y.hE += row.hE; y.mE += row.mE;
       for (var c2 in row.cats) y.cats[c2] = (y.cats[c2] || 0) + row.cats[c2];
     }
+    var aI = 0, aMI = 0, aE = 0, aME = 0;
     out.forEach(function (p) {
+      p.sI = p.hI > 0 ? p.mI / p.hI : null; p.sE = p.hE > 0 ? p.mE / p.hE : null;
+      aI += p.hI; aMI += p.mI; aE += p.hE; aME += p.mE;
+      p.cumI = aI > 0 ? aMI / aI : null; p.cumE = aE > 0 ? aME / aE : null;
       p.partial = state.period === "y" && p.n < 4;
       p.g = {}; p.total = 0;
       GROUPS.forEach(function (g) {
@@ -259,10 +276,11 @@ layout: default
 
   function render() {
     document.querySelectorAll(".fin-chip").forEach(function (b) { b.classList.toggle("off", !!state.hidden[b.getAttribute("data-id")]); });
-    var incv = state.view === "income";
+    var incv = state.view === "income" || state.view === "split";
     document.getElementById("fin-income").parentNode.style.display = (state.view === "share" || incv) ? "none" : "";
     document.getElementById("fin-cats").style.display = incv ? "none" : "";
-    var P = periods();
+    document.getElementById("fin-whose").style.display = state.view === "split" ? "none" : "";
+    var P = periods(); P0label = P.length ? P[0].label : "";
     renderTiles(P); renderChart(P); renderOverview(); renderTable(P);
   }
 
@@ -282,6 +300,17 @@ layout: default
       { lbl: "income", val: fmtK(income), note: state.scale === "mine" ? "my share" : "household" },
       { lbl: "saved", val: fmtK(saved), note: income > 0 ? d3.format(".0%")(saved / income) + " of income, all categories" : "" }
     ];
+    if (state.view === "split") {
+      var hI = d3.sum(P, function (p) { return p.hI; }), mI = d3.sum(P, function (p) { return p.mI; });
+      var hE = d3.sum(P, function (p) { return p.hE; }), mE = d3.sum(P, function (p) { return p.mE; });
+      var shI = hI > 0 ? mI / hI : 0, gap = mE - shI * hE, pct = d3.format(".0%");
+      tiles = [
+        { lbl: "my share of income", val: pct(shI), note: fmtK(mI) + " of " + fmtK(hI) },
+        { lbl: "my share of spending", val: pct(hE > 0 ? mE / hE : 0), note: fmtK(mE) + " of " + fmtK(hE) },
+        { lbl: gap >= 0 ? "I paid beyond my income share" : "I paid under my income share", val: fmtK(Math.abs(gap)), note: "vs. splitting by income" },
+        { lbl: "period", val: P.length + (state.period === "q" ? " qtrs" : " yrs"), note: span }
+      ];
+    }
     var el = document.getElementById("fin-tiles"); el.innerHTML = "";
     tiles.forEach(function (t) {
       var d = document.createElement("div"); d.className = "fin-tile";
@@ -299,7 +328,8 @@ layout: default
     var svg = d3.select(el).append("svg").attr("width", W).attr("height", H);
     var g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
     var x = d3.scaleBand().domain(P.map(function (p) { return p.label; })).range([0, iw]).paddingInner(P.length > 30 ? 0.12 : 0.22).paddingOuter(0.05);
-    var share = state.view === "share", lines = state.view === "lines", incv = state.view === "income";
+    var splitv = state.view === "split";
+    var share = state.view === "share" || splitv, lines = state.view === "lines", incv = state.view === "income";
     if (incv) vg = GROUPS;
     var ymax = share ? 1 : lines ? d3.max(P, function (p) { return d3.max(vg, function (gr) { return p.g[gr.id]; }); })
                                  : d3.max(P, function (p) { return p.shown; });
@@ -319,7 +349,27 @@ layout: default
       .call(d3.axisBottom(x).tickValues(tickVals).tickFormat(function (l) { if (state.period === "q") return l.slice(3); var pp = P.find(function (p) { return p.label === l; }); return pp && pp.partial ? l + "*" : l; }).tickSizeOuter(0));
 
     var cx = function (p) { return x(p.label) + x.bandwidth() / 2; };
-    if (incv) {
+    if (splitv) {
+      var SER = [["sI", "cumI", "#338ced", "my share of income"], ["sE", "cumE", "#e76624", "my share of spending"]];
+      g.append("line").attr("x1", 0).attr("x2", iw).attr("y1", y(0.5)).attr("y2", y(0.5))
+        .attr("stroke", "#9a9a9a").attr("stroke-dasharray", "3 4");
+      g.append("text").attr("x", 4).attr("y", y(0.5) - 6).attr("fill", "#9a9a9a").style("font-size", "11px").text("even split");
+      SER.forEach(function (s2) {
+        g.selectAll(null).data(P.filter(function (p) { return p[s2[0]] != null; })).enter().append("circle")
+          .attr("cx", cx).attr("cy", function (p) { return y(p[s2[0]]); }).attr("r", 4)
+          .attr("fill", s2[2]).attr("fill-opacity", 0.35).style("pointer-events", "none");
+        g.append("path").datum(P.filter(function (p) { return p[s2[1]] != null; })).attr("fill", "none").attr("stroke", s2[2]).attr("stroke-width", 2)
+          .attr("d", d3.line().x(cx).y(function (p) { return y(p[s2[1]]); }).curve(d3.curveMonotoneX));
+      });
+      var lp = P[P.length - 1], la = y(lp.cumI || 0), lb = y(lp.cumE || 0);
+      if (Math.abs(la - lb) < 16) { if (la <= lb) { la -= 8; lb += 8; } else { la += 8; lb -= 8; } }
+      [[la, SER[0][3]], [lb, SER[1][3]]].forEach(function (L, i) {
+        var above = i === 0 ? la <= lb : lb < la;
+        g.append("text").attr("x", iw).attr("y", above ? L[0] - 8 : L[0] + 16).attr("text-anchor", "end").attr("fill", "#efefef").style("font-size", "12px").text(L[1]);
+      });
+      g.append("text").attr("x", iw).attr("y", ih - 8).attr("text-anchor", "end").attr("fill", "#9a9a9a").style("font-size", "11px")
+        .text("lines: running total since " + P[0].label + " · dots: each " + (state.period === "q" ? "quarter" : "year"));
+    } else if (incv) {
       var INC = "#338ced", SPD = "#e76624";
       g.append("path").datum(P).attr("fill", "rgba(255,255,255,.07)")
         .attr("d", d3.area().x(cx).y0(function (p) { return y(p.total); }).y1(function (p) { return y(p.income); }).curve(d3.curveMonotoneX));
@@ -349,7 +399,7 @@ layout: default
           .attr("d", d3.line().x(cx).y(function (p) { return y(p.g[gr.id]); }).curve(d3.curveMonotoneX));
       });
     }
-    if (!share && !incv && state.income) {
+    if (!share && !incv && !splitv && state.income) {
       g.append("path").datum(P).attr("fill", "none").attr("stroke", "#efefef").attr("stroke-width", 2).attr("stroke-dasharray", "5 4")
         .attr("d", d3.line().x(cx).y(function (p) { return y(p.income); }).curve(d3.curveMonotoneX));
       var last = P[P.length - 1];
@@ -430,6 +480,14 @@ layout: default
     tip.innerHTML = "";
     function div(cls, text) { var d = document.createElement("div"); d.className = cls; d.textContent = text; tip.appendChild(d); return d; }
     div("t-head", p.label + (p.partial ? " (partial year)" : ""));
+    if (state.view === "split") {
+      var pc = function (v) { return v == null ? "–" : d3.format(".0%")(v); };
+      div("t-total", "my share this " + (state.period === "q" ? "quarter" : "year"));
+      [["#338ced", pc(p.sI), "of income (" + fmt(p.mI) + ")"], ["#e76624", pc(p.sE), "of spending (" + fmt(p.mE) + ")"]].forEach(addRow);
+      div("t-sub", "running total since " + P0label + ": " + pc(p.cumI) + " of income, " + pc(p.cumE) + " of spending");
+      tip.classList.add("show");
+      return;
+    }
     if (state.view === "income") {
       div("t-total", fmt(p.income - p.total) + " saved");
       [["#338ced", fmt(p.income), "income after tax"], ["#e76624", fmt(p.total), "spending"],
@@ -458,6 +516,13 @@ layout: default
       }
     });
     tip.classList.add("show");
+  }
+  function addRow(rw) {
+    var r = document.createElement("div"); r.className = "t-row";
+    var k = document.createElement("i"); k.className = "t-key"; k.style.background = rw[0] || "transparent";
+    var b = document.createElement("b"); b.textContent = rw[1];
+    var sp = document.createElement("span"); sp.textContent = rw[2];
+    r.appendChild(k); r.appendChild(b); r.appendChild(sp); tip.appendChild(r);
   }
   function placeTip(cx, cy) {
     var r = tip.getBoundingClientRect(), l = cx + 18, t = cy - r.height / 2;
